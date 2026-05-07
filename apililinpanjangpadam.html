@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jawaban Pengamatan Lilin</title>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container{
+      max-width: 700px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1{
+      text-align: center;
+      color: #333;
+    }
+
+    label{
+      font-weight: bold;
+      display: block;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    input, textarea{
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    textarea{
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    button{
+      margin-top: 25px;
+      width: 100%;
+      padding: 14px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 17px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover{
+      background: #0056b3;
+    }
+
+    .hasil{
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 10px;
+      background: #e9f7ef;
+      display: none;
+    }
+
+    .benar{
+      color: green;
+      font-weight: bold;
+    }
+
+    .kurang{
+      color: orange;
+      font-weight: bold;
+    }
+
+    .jawaban-benar{
+      margin-top: 15px;
+      background: white;
+      padding: 15px;
+      border-left: 5px solid green;
+      border-radius: 8px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <h1>Pengamatan Reaksi Pembakaran Lilin</h1>
+
+    <form id="myForm">
+
+      <label>Nama</label>
+      <input type="text" name="nama" required>
+
+      <label>Kelas</label>
+      <input type="text" name="kelas" required>
+
+      <label>Pertanyaan</label>
+      <p>
+        Berdasarkan hasil pengamatan pada video api lilin yang berukuran lebih panjang akan padam terlebih dahulu saat ditutup menggunakan gelas, apa kesimpulan yang dapat kamu buat tentang hubungan panjang lilin, ketersediaan oksigen, dan proses pembakaran?
+      </p>
+
+      <textarea name="jawaban" id="jawaban" required></textarea>
+
+      <button type="submit">Submit Jawaban</button>
+
+    </form>
+
+    <div class="hasil" id="hasil">
+      <p id="status"></p>
+
+      <div class="jawaban-benar">
+        <strong>Jawaban yang diharapkan:</strong>
+        <p>
+          Semakin tinggi atau panjang lilin, maka api akan lebih cepat padam karena lebih dahulu kekurangan oksigen di dalam gelas. Hal ini menunjukkan bahwa proses pembakaran memerlukan oksigen agar api tetap menyala.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const form = document.getElementById("myForm");
+
+    form.addEventListener("submit", async function(e){
+      e.preventDefault();
+
+      const formData = new FormData(form);
+
+      const jawabanSiswa = document.getElementById("jawaban").value.toLowerCase();
+
+      let skor = 0;
+
+      if(jawabanSiswa.includes("oksigen")) skor++;
+      if(jawabanSiswa.includes("pembakaran")) skor++;
+      if(jawabanSiswa.includes("padam")) skor++;
+      if(jawabanSiswa.includes("lebih cepat")) skor++;
+      if(jawabanSiswa.includes("lilin")) skor++;
+
+      try{
+
+        await fetch("https://formspree.io/f/mnjwzogk", {
+          method: "POST",
+          body: formData,
+          headers: {
+            'Accept': 'application/json'
+          }
+        });
+
+        document.getElementById("hasil").style.display = "block";
+
+        if(skor >= 3){
+          document.getElementById("status").innerHTML =
+          "<span class='benar'>Jawaban kamu sudah cukup tepat.</span>";
+        }else{
+          document.getElementById("status").innerHTML =
+          "<span class='kurang'>Jawaban kamu masih perlu diperbaiki.</span>";
+        }
+
+        form.reset();
+
+      }catch(error){
+        alert("Terjadi kesalahan saat mengirim jawaban.");
+      }
+
+    });
+  </script>
+
+</body>
+</html>
